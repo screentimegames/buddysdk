@@ -85,12 +85,10 @@ function main(root: HTMLElement) {
   const about = h('p', { class: 'bd-small bd-about' });
   /** A link to a model URL the visitor gave, or the plain text when it isn't http(s): never a javascript: link. */
   const urlLink = (u: string) => /^https?:\/\//i.test(u) ? h('a', { href: u, rel: 'noopener' }, u) : u;
-  /** Where to find more: a registry of avatars with open licences. */
-  const FIND_MORE = ['Free ones to try: ', h('a', { href: 'https://www.opensourceavatars.com/en', target: '_blank', rel: 'noopener' }, 'opensourceavatars.com'), ' (check each one’s licence).'] as const;
   picker.addEventListener('change', () => {
     own.hidden = picker.value !== OWN;
     if (picker.value !== OWN) { setParam(picker.value === DEFAULT_MODEL ? null : picker.value); loadSample(picker.value); }
-    else { about.replaceChildren('Any VRM file, 1.0 or 0.x (a URL must allow cross-origin requests). A file you open stays in this page. ', ...FIND_MORE); urlIn.focus(); }
+    else { about.replaceChildren('Any VRM file, 1.0 or 0.x (a URL must allow cross-origin requests). A file you open stays in this page.'); urlIn.focus(); }
   });
   function setParam(v: string | null) {
     const u = new URL(location.href);
