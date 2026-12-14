@@ -39,7 +39,7 @@ The demo has a control for each part of the standard, and opens your own `.vrm` 
 Install a release from GitHub (`three` and `@pixiv/three-vrm` are only needed for `buddysdk/three`):
 
 ```sh
-npm install github:screentimegames/buddysdk#v2026.12.1 three @pixiv/three-vrm
+npm install github:screentimegames/buddysdk#v2026.12.2 three @pixiv/three-vrm
 ```
 
 Releases are dated: `vYYYY.M.N` is the N-th release of that month. Pin one, because names can still
