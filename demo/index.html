@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buddy SDK demo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --text: #f4f4f5; --text-dim: #a1a1aa; --surface: #17171a; --raised: #222226; --border: #33333a;
+    --from: #38bdf8; --to: #34d399; --grad: linear-gradient(90deg, var(--from), var(--to));
+    --radius: 14px; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 960px; padding: 24px 16px 64px; background: #0e0e10; color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  a { color: var(--from); }
+</style>
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<h1>Buddy SDK</h1>
+<p>The real SDK drawing a real VRM model, with a control for each part of the
+<a href="https://github.com/screentimegames/buddysdk#the-buddy-standard">buddy standard</a> and the line of code that does it.</p>
+<div id="buddy-demo" class="bd"><noscript>The demo needs JavaScript.</noscript></div>
+<script type="module" src="./web/main.ts"></script>
+</body>
+</html>
