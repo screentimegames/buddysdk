@@ -67,6 +67,7 @@ export function followTalk(talk: TalkEvents, brain: BuddyStateMachine, o: Follow
     talk.on('turn', (n) => {
       if (errTimer !== null) { clearT(errTimer); errTimer = null; }
       const p = STEP_PHASE[n.step];
+      if (n.step !== 'speaking') brain.stop(); // the voice is over or was cut off: no word trails on
       if (p) brain.phase(p);
       else if (n.step === 'interrupted') brain.phase('listening');
       else if (n.step === 'paused') brain.phase('idle');

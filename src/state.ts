@@ -110,6 +110,15 @@ export function createBuddyState(o: BuddyStateOptions = {}) {
     },
     /** A live loudness 0..1 (an AnalyserNode on the voice that is playing). Holds for 250 ms. */
     loudness(v: number) { liveAt = now(); live = Math.max(0, Math.min(1, v)); },
+    /**
+     * The voice was cut off: the mouth is shut on the next tick, with no easing, and stays shut until the
+     * next envelope, loudness or speaking turn. The phase does not change.
+     */
+    stop() {
+      playing = null; live = 0; liveAt = -Infinity; mouth = 0;
+      hadEnvelope = true; // no made-up wobble for the rest of this turn
+      set({ viseme: 'rest', weight: 0 });
+    },
     viseme(v: Viseme, weight = 1) { set({ viseme: v, weight: Math.max(0, Math.min(1, weight)) }); },
     /** How loud the PERSON is, 0..1 (the `level` event). */
     heard(v: number) { set({ heard: Math.max(0, Math.min(1, v)) }); },

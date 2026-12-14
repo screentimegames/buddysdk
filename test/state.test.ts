@@ -96,3 +96,23 @@ test('the same emote twice is two plays (seq changes)', () => {
   b.emote('nod'); const c = b.tick()
   expect(a?.emote).not.toEqual(c?.emote)
 })
+
+test('stop() shuts the mouth on the next tick, even with a player clock frozen mid-word', () => {
+  for (const stop of [false, true]) {
+    const c = clock()
+    const b = createBuddyState({ now: c.now })
+    b.phase('speaking')
+    b.envelope({ windowMs: 50, envelope: [0.9, 0.9, 0.9] }, () => 0.06)
+    b.viseme('aa')
+    for (let i = 0; i < 10; i++) { c.go(16); b.tick() }
+    expect(b.state.open).toBeGreaterThan(0.8)
+    if (stop) b.stop()
+    c.go(16); b.tick()
+    if (!stop) { expect(b.state.open).toBeGreaterThan(0.8); continue }
+    expect(b.state).toMatchObject({ phase: 'speaking', open: 0, viseme: 'rest', weight: 0 })
+    c.go(500); b.tick(); expect(b.state.open).toBe(0) // no wobble either
+    b.envelope({ windowMs: 50, envelope: [0.9, 0.9, 0.9] }, () => 0.06) // the next clip moves it again
+    for (let i = 0; i < 10; i++) { c.go(16); b.tick() }
+    expect(b.state.open).toBeGreaterThan(0.8)
+  }
+})

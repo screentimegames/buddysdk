@@ -25,7 +25,12 @@ and, when the player can tell, a clock: seconds into that clip, read from the
 player itself. The mouth reads the envelope at that clock, so it never runs
 ahead of a voice that started late. Without a clock it counts from when the
 envelope arrived. A voice with no loudness at all (a browser's own voice) gets
-a gentle wobble, and only until the turn's first envelope arrives.
+a gentle wobble, and only until the turn's first envelope arrives. If your voice always
+sends an envelope, turn that off with `createBuddyState({ fakeMouth: false })`, so the mouth stays
+shut before the first clip.
+
+When the voice is cut off, because the person interrupted say, call `brain.stop()`: the mouth shuts
+at once instead of easing. `followTalk` does this for you.
 
 ## Using feelings
 

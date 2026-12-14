@@ -92,3 +92,16 @@ test('the person\'s voice: heard follows it, a long stretch gets a nod; stop() u
   stop()
   expect(f.count()).toBe(0)
 })
+
+test('an interruption shuts the mouth on the next tick', () => {
+  const f = fakeTalk()
+  let t = 0
+  const b = createBuddyState({ now: () => t })
+  followTalk(f.talk, b)
+  f.emit('turn', { step: 'speaking', mode: 'live', envelope: { windowMs: 50, envelope: [0.9, 0.9] }, clock: () => 0.06 })
+  for (let i = 0; i < 10; i++) { t += 16; b.tick() }
+  expect(b.state.open).toBeGreaterThan(0.8)
+  f.emit('turn', { step: 'interrupted', mode: 'live' })
+  t += 16; b.tick()
+  expect(b.state.open).toBe(0)
+})

@@ -381,7 +381,7 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
     const sway = Math.sin(t / 2300) * 0.03;
     heard = ease(heard, state.heard, dt, 60);
     // The state machine already eased the mouth; this only smooths between its ticks.
-    mouth = ease(mouth, state.open, dt, 12);
+    mouth = state.open === 0 ? 0 : ease(mouth, state.open, dt, 12); // shut means shut now: the voice may have been cut off
     if (emote && t - emote.at >= emoteMs(emote.name)) emote = null;
     const move = emote ? emotePose(emote.name, t - emote.at) : null;
     const nod = (phase === 'hearing' ? heard * 0.06 : 0) + (phase === 'speaking' ? mouth * 0.03 : 0);
