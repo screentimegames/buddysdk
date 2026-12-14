@@ -12,6 +12,7 @@ the mouth and the feelings. Paths are from `src/`, except where they say otherwi
 | `mouth.ts` | The talking mouth: loudness to opening, with a floor that keeps it shut between words. |
 | `state.ts` | The state machine: phases, feelings that fade in, hold and fade out, moves, and the mouth. |
 | `emotes.ts` | The emotes as motion: `emotePose(name, ms)` is a pure function of time that any renderer can use. Emotes that want an animation clip play the fallback the standard names. |
+| `look.ts` | `createLook`: look at the pointer, and around for a while once it has gone. It steps aside while the buddy thinks. |
 | `talk.ts` | `followTalk`: drive the state machine from a voice conversation's events (`events.ts`). |
 | `color.ts` | `turnHue`: turn a colour round the colour wheel at the same lightness (OKLCH), leaving greys alone, so one model can be drawn in many colours and stay readable. |
 | `quadruped.ts`, `quadruped-walk.ts` | Four-legged buddies: the [quadruped profile](quadruped.md) puts four legs on the same 19 bones (front legs on the arm bones). `checkQuadruped` says whether a file meets it, `quadrupedWalk(t)` is a four-beat walk as a pure function of time, and `examples/boxpup/make.ts` builds the test creature. |

@@ -4,7 +4,7 @@
 // Built by `bun run demo` (Bun serves demo/index.html). The page only has <div id="buddy-demo">.
 
 import {
-  EMOTE_NAMES, FEELINGS, PHASE_NAMES, POSTURE_NAMES, VISEME_NAMES, createBuddyState,
+  EMOTE_NAMES, FEELINGS, PHASE_NAMES, POSTURE_NAMES, VISEME_NAMES, createBuddyState, createLook, gazeToward,
   markedQuadruped, quadrupedWalk, readGlbJson,
   type BuddyUpdate, type FeelingName, type Phase, type SpeechEnvelope, type Viseme,
 } from '../../src/index.ts';
@@ -184,14 +184,17 @@ function main(root: HTMLElement) {
     visemes, h('label', { class: 'bd-field' }, h('span', {}, 'Weight'), weight), mouthCode);
 
   // Eyes
-  const eyesCode = codeLine(`brain.gaze(null)`);
-  const gazes = choices(['phase', 'user', 'away'] as const, (n) => (n === 'phase' ? 'follow phase' : n),
-    (n) => { const g = n === 'phase' ? null : n; brain.gaze(g); return `brain.gaze(${g ? q(g) : 'null'})`; }, eyesCode);
-  gazes.mark('phase');
+  const LOOK_CODE = 'brain.gaze(look.gaze(brain.state.phase)) // look = createLook(), fed by the pointer';
+  const look = createLook();
+  let followMouse = true;
+  const eyesCode = codeLine(LOOK_CODE);
+  const gazes = choices(['mouse', 'phase', 'user', 'away'] as const, (n) => (n === 'mouse' ? 'follow mouse' : n === 'phase' ? 'follow phase' : n),
+    (n) => { followMouse = n === 'mouse'; if (n === 'mouse') return LOOK_CODE; const g = n === 'phase' ? null : n; brain.gaze(g); return `brain.gaze(${g ? q(g) : 'null'})`; }, eyesCode);
+  gazes.mark('mouse');
   const blinks = choices(['auto', 'open', 'shut'] as const, (n) => (n === 'auto' ? 'blink on its own' : `eyes ${n}`),
     (n) => { const b = n === 'auto' ? 'auto' : n === 'open' ? 0 : 1; brain.blink(b); return `brain.blink(${typeof b === 'string' ? q(b) : b})`; }, eyesCode);
   blinks.mark('auto');
-  group('Eyes', null, gazes, blinks, eyesCode);
+  group('Eyes', 'The buddy looks at your mouse while it is over the picture, and looks around when it is not.', gazes, blinks, eyesCode);
 
   // Moves
   const movesCode = codeLine(`brain.emote('nod')`);
@@ -336,6 +339,8 @@ function main(root: HTMLElement) {
     }, { capture: true });
     c.addEventListener('pointermove', (e) => {
       hover = { x: e.offsetX, y: e.offsetY };
+      const head = buddy?.joints().find((j) => j.bone === 'head');
+      if (head) look.at(gazeToward(e.offsetX, e.offsetY, head, c.clientHeight / 2));
       if (e.pointerId === holding) { drag?.move(e.offsetX, e.offsetY); wake(); return; }
       if (tap?.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) tap = null;
     });
@@ -347,7 +352,7 @@ function main(root: HTMLElement) {
     };
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
-    c.addEventListener('pointerleave', () => { hover = null; });
+    c.addEventListener('pointerleave', () => { hover = null; look.at(null); });
   }
 
   // ---- bone names: an anatomy plate, labels in two columns with leader lines ----------------------
@@ -549,6 +554,10 @@ function main(root: HTMLElement) {
     orbit?.update();
     if (still?.matches && !brain.state.paused && !talking && !drag?.busy && brain.state.phase === 'idle' && brain.state.feeling === null && performance.now() - lastTouch > 4000) brain.paused(true);
     shapeWord();
+    if (followMouse) {
+      const g = look.gaze(brain.state.phase);
+      brain.gaze(still?.matches && !hover ? null : g); // no looking around with reduced motion
+    }
     brain.tick();
     if (showBones) drawBones();
     requestAnimationFrame(frame);

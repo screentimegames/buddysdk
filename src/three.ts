@@ -327,7 +327,7 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
   const weights: Record<string, number> = {};
   let blinkAt = performance.now() + 1500, blinkT = -1, doubleBlink = false;
   const pose = { tiltZ: 0, pitchX: 0, lean: 0, gazeX: 0, gazeY: 0, turnY: 0 };
-  let wanderX = 0, wanderY = 0, wanderAt = 0;
+  let wanderX = 0, wanderY = 0, wanderAt = 0, looking = false;
   let blinkNow = 0;
   // Touch, on the whole figure: a hop when tapped, a turn while dragged. Both belong to the page, not the buddy's state.
   const baseY = vrm.scene.position.y, baseRotY = vrm.scene.rotation.y, HOP_MS = 520;
@@ -372,6 +372,8 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
     pose.gazeX = ease(pose.gazeX, gx + wanderX, dt, thinking ? 380 : 140);
     pose.gazeY = ease(pose.gazeY, gy + wanderY, dt, thinking ? 380 : 140);
     pose.turnY = ease(pose.turnY, pose.gazeX * 0.3, dt, 400);
+    // Still on its way to where it looks: every frame is drawn (the small saccades alone do not count).
+    looking = Math.abs(gx - pose.gazeX) > 0.08 || Math.abs(gy - pose.gazeY) > 0.08 || Math.abs(pose.gazeX * 0.3 - pose.turnY) > 0.025;
     gaze.position.set(camera.position.x + pose.gazeX * 1.2, camera.position.y + pose.gazeY * 1.2, camera.position.z);
 
     // Breathing, a slow sway, and a small nod along with the person's voice or its own.
@@ -454,7 +456,7 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
   // paused; a slow loop while calm; stopped after IDLE_PAUSE_MS of calm. Anything that happens starts it again.
   let inCall = false, raf = 0, last = 0, disposed = false, offscreen = false, lastActive = performance.now();
   const plan = (t: number) => {
-    const calm = state.phase === 'idle' && state.feeling === null && t - phaseSince > 1500 && hopAt < 0 && !emote && spinTo === 0 && Math.abs(spin) < 0.002 && !posing;
+    const calm = state.phase === 'idle' && state.feeling === null && t - phaseSince > 1500 && hopAt < 0 && !emote && !looking && spinTo === 0 && Math.abs(spin) < 0.002 && !posing;
     if (!calm) lastActive = t;
     return loopPlan({ disposed, hidden: document.hidden, offscreen, paused: state.paused, calm, idleMs: t - lastActive, blinking: blinkT >= 0 || blinkNow > 0.02, inCall });
   };
