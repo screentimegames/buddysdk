@@ -5,14 +5,35 @@
 A buddy is a character that sits next to a conversation and shows what is going on: it listens,
 thinks, talks with its mouth in step with the voice, and sometimes has a feeling.
 
+**It's the glue between a voice and a 3D character.** Great open tools already cover the two ends. This
+joins them, so you don't have to work it out again in every app.
+
 <img src="docs/media/skeleton.webp" alt="The skeleton buddy from the demo: a round face on a figure made of the standard's 19 bones" width="420">
 
-## Why a standard
+## What it adds
 
-Most apps with a talking character make up their own names for the same things: bones, faces, mouths,
-moves. So a character made for one app doesn't work in the next. The buddy standard is one shared set
-of names. It builds on [VRM 1.0](https://github.com/vrm-c/vrm-specification), the open avatar format,
-and adds only what a character in a conversation needs. A buddy is still an ordinary `.vrm` file.
+We build on other people's good work, and add the layer that makes a character part of a conversation:
+
+| | What it gives you |
+| --- | --- |
+| [three.js](https://threejs.org) | Draws 3D in a browser |
+| [VRM 1.0](https://github.com/vrm-c/vrm-specification) | An open file format for characters: bones, five emotions, mouth shapes |
+| [three-vrm](https://github.com/pixiv/three-vrm) | Loads a VRM character into three.js |
+| **Buddy SDK** | **What the character does while you talk to it** |
+
+That last part is:
+
+- **Talk phases.** Listening, thinking, speaking and five more, each with its own look.
+- **A mouth that keeps time.** It follows the loudness of the voice at the player's own clock, and shuts at once when
+  you interrupt.
+- **More feelings.** Eight on top of VRM's five and neutral, such as laughing, shy and silly. Each has a fallback, so any VRM
+  model with the standard expressions can show them.
+- **Signs of life.** Blinks, breathing, glances and simple moves such as a nod or a twirl, with no animation files needed.
+- **Four legs.** A profile that puts animals on the same skeleton.
+- **One set of names.** An app sends small JSON updates, and any character or renderer that knows the names can follow them.
+  So a character made for one app can work in the next.
+
+A buddy is still an ordinary `.vrm` file.
 
 **Read it: [SPEC.md](SPEC.md)**, and [the profile for four-legged buddies](docs/quadruped.md).
 
