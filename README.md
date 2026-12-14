@@ -36,6 +36,16 @@ The demo has a control for each part of the standard, and opens your own `.vrm` 
 
 ## Use it
 
+Install a release from GitHub (`three` and `@pixiv/three-vrm` are only needed for `buddysdk/three`):
+
+```sh
+npm install github:screentimegames/buddysdk#v2026.12.1 three @pixiv/three-vrm
+```
+
+Releases are dated: `vYYYY.M.N` is the N-th release of that month. Pin one, because names can still
+change between them; [the release notes](https://github.com/screentimegames/buddysdk/releases) say when something breaks.
+It ships as TypeScript source, so TypeScript needs `allowImportingTsExtensions`.
+
 ```ts
 import { createBuddyState } from 'buddysdk'
 import { createVrmBuddy } from 'buddysdk/three'
