@@ -1,5 +1,5 @@
 /* The live buddy (demo/web/main.ts builds the markup).
- * Its colours are set in index.html; dark only. */
+ * Its colours are in site/site.css; dark only. */
 
 .bd { margin: 1.6em 0 2em; }
 .bd-stage {

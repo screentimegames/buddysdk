@@ -1,0 +1,19 @@
+/* The site's look: the demo page and the pages made from the docs. Dark only. */
+:root {
+  color-scheme: dark;
+  --text: #f4f4f5; --text-dim: #a1a1aa; --surface: #17171a; --raised: #222226; --border: #33333a;
+  --from: #38bdf8; --to: #34d399; --grad: linear-gradient(90deg, var(--from), var(--to));
+  --radius: 14px; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 960px; padding: 24px 16px 64px; background: #0e0e10; color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+a { color: var(--from); }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 32px; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 2em; }
+code { font: .9em var(--mono); background: var(--raised); padding: .1em .35em; border-radius: 5px; }
+pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 14px; }

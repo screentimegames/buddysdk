@@ -25,6 +25,7 @@
     "src",
     "demo",
     "examples",
-    "test"
+    "test",
+    "site"
   ]
 }
