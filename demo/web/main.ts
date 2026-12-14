@@ -199,7 +199,7 @@ function main(root: HTMLElement) {
   const postures = choices(['phase', ...POSTURE_NAMES] as const, (n) => (n === 'phase' ? 'follow phase' : n),
     (n) => { const p = n === 'phase' ? null : n; brain.posture(p); return `brain.posture(${p ? q(p) : 'null'})`; }, movesCode);
   postures.mark('phase');
-  group('Moves', 'Emotes and postures are in the state (see Updates below). This three.js renderer does not play them yet.', emotes, postures, movesCode);
+  group('Moves', 'Emotes play on any model, with no animation file. Postures are in the state (see Updates below), but this three.js renderer does not show them yet.', emotes, postures, movesCode);
 
   // Touch
   const touchCode = codeLine(`buddy.poke()`);
@@ -285,7 +285,7 @@ function main(root: HTMLElement) {
       orbit.maxDistance = 20;
       orbit.addEventListener('start', () => { touchCode.set(`new OrbitControls(buddy.camera, canvas) // the page's camera; buddy.reframe(${q(framing)}) puts it back`); wake(); });
       orbit.update();
-      buddy.update(brain.state);
+      buddy.update({ ...brain.state, emote: null }); // not the last emote again
       buddy.turn(Number(turn.value));
       status.hidden = true;
     } catch (err) {

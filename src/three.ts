@@ -24,7 +24,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils, type VRM } from '@pixiv/three-vrm';
-import { BUDDY_BONES, FEELING_FALLBACK, VISEMES, type FeelingName, type Phase, type VrmBone } from './standard.ts';
+import { emoteMs, emotePose } from './emotes.ts';
+import { BUDDY_BONES, FEELING_FALLBACK, VISEMES, type EmoteName, type FeelingName, type Phase, type VrmBone } from './standard.ts';
 import { INITIAL_STATE, applyUpdate, parseUpdate, type BuddyState, type BuddyUpdate } from './schema.ts';
 import { loopPlan } from './loop.ts';
 import { turnHue, turnHueHex, type Rgb } from './color.ts';
@@ -331,6 +332,11 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
   // Touch, on the whole figure: a hop when tapped, a turn while dragged. Both belong to the page, not the buddy's state.
   const baseY = vrm.scene.position.y, baseRotY = vrm.scene.rotation.y, HOP_MS = 520;
   let hopAt = -1, spin = 0, spinTo = 0;
+  // The emote that is playing (emotes.ts), added on top of everything above. A VRM 0.x file faces the other way
+  // before the scene turns it round, so its bones lean the opposite way.
+  let emote: { name: EmoteName; at: number } | null = null, emoteSeq: number | null = null;
+  const baseScaleY = vrm.scene.scale.y, side = vrm.meta.metaVersion === '0' ? -1 : 1;
+  vrm.scene.rotation.order = 'ZXY'; // lean after turning: a lean is the same way whichever way the figure faces
   // A page's own posing (onPose), and whether it said something is still moving.
   let onPose: VrmBuddy['onPose'] = null, posing = false;
 
@@ -374,6 +380,8 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
     heard = ease(heard, state.heard, dt, 60);
     // The state machine already eased the mouth; this only smooths between its ticks.
     mouth = ease(mouth, state.open, dt, 12);
+    if (emote && t - emote.at >= emoteMs(emote.name)) emote = null;
+    const move = emote ? emotePose(emote.name, t - emote.at) : null;
     const nod = (phase === 'hearing' ? heard * 0.06 : 0) + (phase === 'speaking' ? mouth * 0.03 : 0);
     if (spine) { spine.rotation.x = breathe * 0.5 + pose.lean; spine.rotation.z = sway * 0.3; }
     if (chest) chest.rotation.x = breathe * 0.6;
@@ -383,6 +391,11 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
       head.rotation.z = pose.tiltZ * 0.6 + sway * 0.4;
       head.rotation.x = pose.pitchX + nod - pose.gazeY * 0.12;
       head.rotation.y = pose.turnY * 0.5 + Math.sin(t / 1700) * 0.02;
+    }
+
+    if (move) {
+      if (spine) { spine.rotation.x += move.spinePitch * side; spine.rotation.z += move.spineRoll * side; }
+      if (head) { head.rotation.x += move.headPitch * side; head.rotation.z += move.headRoll * side; }
     }
 
     // Blink: every few seconds, sometimes twice; or as the state says.
@@ -426,7 +439,9 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
       if (has('blink')) em.setValue('blink', blink);
     }
     spin = ease(spin, spinTo, dt, spinTo === 0 ? 260 : 60);
-    vrm.scene.rotation.y = baseRotY + spin;
+    vrm.scene.rotation.y = baseRotY + spin + (move?.turn ?? 0);
+    vrm.scene.rotation.z = move?.roll ?? 0;
+    vrm.scene.scale.y = baseScaleY * (move?.stretch ?? 1);
     const hopT = hopAt < 0 ? -1 : t - hopAt;
     if (hopT >= HOP_MS) hopAt = -1;
     vrm.scene.position.y = baseY + (hopT >= 0 ? Math.sin((hopT / HOP_MS) * Math.PI) * above * 0.35 : 0);
@@ -439,7 +454,7 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
   // paused; a slow loop while calm; stopped after IDLE_PAUSE_MS of calm. Anything that happens starts it again.
   let inCall = false, raf = 0, last = 0, disposed = false, offscreen = false, lastActive = performance.now();
   const plan = (t: number) => {
-    const calm = state.phase === 'idle' && state.feeling === null && t - phaseSince > 1500 && hopAt < 0 && spinTo === 0 && Math.abs(spin) < 0.002 && !posing;
+    const calm = state.phase === 'idle' && state.feeling === null && t - phaseSince > 1500 && hopAt < 0 && !emote && spinTo === 0 && Math.abs(spin) < 0.002 && !posing;
     if (!calm) lastActive = t;
     return loopPlan({ disposed, hidden: document.hidden, offscreen, paused: state.paused, calm, idleMs: t - lastActive, blinking: blinkT >= 0 || blinkNow > 0.02, inCall });
   };
@@ -491,6 +506,10 @@ export async function createVrmBuddy(canvas: HTMLCanvasElement, url: string, o: 
       if (state.phase !== was) {
         phaseSince = performance.now();
         if (state.phase === 'listening' || state.phase === 'hearing') blinkAt = Math.min(blinkAt, performance.now() + 400);
+      }
+      if (update.emote && update.emote.seq !== emoteSeq) { // the same seq again is the same emote, already played
+        emoteSeq = update.emote.seq;
+        emote = { name: update.emote.name, at: performance.now() };
       }
       vrm.scene.visible = state.visible;
       start();
