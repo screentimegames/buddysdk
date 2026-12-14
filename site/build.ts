@@ -18,7 +18,7 @@ const PAGES: Record<string, { out: string; label: string }> = {
 }
 
 const nav = `<nav><a href="./">Demo</a>${Object.values(PAGES).map((p) => `<a href="${p.out}">${p.label}</a>`).join('')}<a href="${REPO}">GitHub</a></nav>`
-const footer = '<footer>The Buddy SDK is open source under Apache-2.0. An independent project, not affiliated with or endorsed by the VRM Consortium.</footer>'
+const footer = '<footer>Buddy SDK is from <a href="https://screentime.games">Screentime Games</a>. Open source under Apache-2.0. An independent project, not affiliated with or endorsed by the VRM Consortium.</footer>'
 
 /** Where a relative link in the file `from` goes on the site. */
 export function siteLink(from: string, href: string): string {

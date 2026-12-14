@@ -71,6 +71,6 @@ Only contribute models and art you made or that are CC0.
 
 ## License
 
-[Apache-2.0](LICENSE). Started by [Screentime Games](https://github.com/screentimegames).
+Buddy SDK is from [Screentime Games](https://screentime.games), under the [Apache-2.0](LICENSE) license.
 
 An independent project, not affiliated with or endorsed by the VRM Consortium.
